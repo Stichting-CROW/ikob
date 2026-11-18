@@ -197,13 +197,6 @@ def write_csv(matrix, filenaam, index: CsvIdColumn, header: list[str]):
     np.savetxt(filenaam, matrix, fmt=fmt, delimiter=delim, header=header_line, comments="")
 
 
-def group_income_level(naam):
-    for income_group in INCOME_GROUPS:
-        if naam == income_group or naam.endswith(f"_{income_group}"):
-            return income_group
-    return ""
-
-
 def single_group(mod, gr):
     if mod == "Auto":
         if "GratisAuto" in gr:
