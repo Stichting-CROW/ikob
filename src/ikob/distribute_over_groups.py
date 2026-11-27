@@ -5,7 +5,7 @@ import numpy as np
 import numpy.typing as npt
 
 from ikob.datasource import SegsSource, read_csv_from_config
-from ikob.utils import INCOME_GROUPS, URBANIZATION_GRADE_ID_STORE
+from ikob.utils import INCOME_GROUPS, URBANIZATION_GRADE_ID_STORE, population_to_distribution
 
 logger = logging.getLogger(__name__)
 
@@ -140,14 +140,7 @@ def distribute_population_over_groups(config):
     no_car_with_license = []
 
     traveling_population = segs_source.read(traveling_population_path.name, scenario=scenario)
-
-    citizens_totals = np.sum(traveling_population, axis=1)
-
-    # Avoid division by zero by inserting ones. Afterwards, make
-    # sure to zero out entries that would have been divided by zero.
-    citizens_totals[citizens_totals == 0] = 1
-    income_distributions = traveling_population / citizens_totals[:, None]
-    income_distributions[citizens_totals == 0][:] = 0
+    income_distributions = population_to_distribution(traveling_population)
 
     for i, income_distribution in enumerate(income_distributions):
         total_survey.append([])

@@ -223,6 +223,24 @@ def write_csv(matrix, filenaam, index: CsvIdColumn, header: list[str]):
     np.savetxt(filenaam, matrix, fmt=fmt, delimiter=delim, header=header_line, comments="")
 
 
+def population_to_distribution(population: npt.NDArray) -> npt.NDArray:
+    """Compute the distribution of the population per zone by dividing the population by the total population in that zone.
+
+    population is a 2D array with shape (#zones, #groups) containing the population in each zone in each group.
+    The result is a 2D array with the same shape containing the % of the population in a zone that's in the group.
+
+    If there is no population in a zone, the population is uniformly distributed.
+    """
+    population_totals = np.sum(population, axis=1)
+    income_distributions = np.divide(
+        population,
+        population_totals[:, None],
+        where=population_totals[:, None] != 0,
+    )
+    income_distributions[population_totals == 0] = 1 / population.shape[1]
+    return income_distributions
+
+
 def group_income_level(naam):
     for income_group in INCOME_GROUPS:
         if naam == income_group or naam.endswith(f"_{income_group}"):

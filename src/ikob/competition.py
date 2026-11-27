@@ -3,7 +3,6 @@ from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
-import numpy.typing as npt
 
 from ikob import utils
 from ikob.combined_weights import load_weight_matrix, weight_matrix_request
@@ -11,16 +10,6 @@ from ikob.datasource import DataKey, DataSource, DataType, SegsSource
 from ikob.output_tables import assemble_income_tables
 
 logger = logging.getLogger(__name__)
-
-
-def compute_income_distributions(citizens_or_destinations: npt.NDArray[np.integer]):
-    totals = citizens_or_destinations.sum(axis=1, keepdims=True)
-    return np.divide(
-        citizens_or_destinations,
-        totals,
-        out=np.zeros_like(citizens_or_destinations, dtype=utils.FLOAT_DTYPE),
-        where=totals > 0,
-    )
 
 
 def competition_on_destinations(
@@ -141,19 +130,16 @@ def competition(
     modalities = ["Fiets", "Auto", "OV", "Auto_Fiets", "OV_Fiets", "Auto_OV", "Auto_OV_Fiets"]
     segs_source = SegsSource(config)
 
-    traveling_population = segs_source.read(traveling_population_path.name, scenario=scenario)
     destinations = segs_source.read(destinations_path.name, scenario=scenario)
+    traveling_population = segs_source.read(traveling_population_path.name, scenario=scenario)
 
-    income_distributions = compute_income_distributions(traveling_population if citizens else destinations)
+    citizens_or_destinations = traveling_population if citizens else destinations
+    income_distributions = utils.population_to_distribution(citizens_or_destinations)
+
     subtopic_competition = "inwoners" if citizens else "bestemmingen"
     # Matches the suffix in potential_companies.py and employment_opportunities.py
     competition_filename_suffix = "Pot" if citizens else "Ontpl"
     competitions = results if results is not None else DataSource(config, DataType.COMPETITION)
-
-    if citizens:
-        citizens_or_destinations = traveling_population
-    else:
-        citizens_or_destinations = destinations
 
     for car_possession_group in car_possession_groups:
         distribution_matrix = segs_source.read(
