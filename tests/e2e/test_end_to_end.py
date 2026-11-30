@@ -112,10 +112,15 @@ def test_end_to_end_skipping_steps():
     suffixes = ["resultaten", "basis", "tussenresultaten"]
     compare_dirs = [project_dir / "vlaanderen" / s for s in suffixes]
 
-    # Delete old results if still present
-    remove_directory(project_dir / "vlaanderen")
+    for i in range(1, 8):
+        # Delete old results if still present
+        remove_directory(project_dir / "vlaanderen")
 
-    for i in range(8):
+        skip_steps = [*[False] * i, *[True] * (8 - i)]
+        run_scripts(
+            project, skip_steps=skip_steps, write_weights=True, write_intermediate_results=True, write_travel_time=True
+        )
+
         skip_steps = [*[True] * i, *[False] * (8 - i)]
         run_scripts(
             project, skip_steps=skip_steps, write_weights=True, write_intermediate_results=True, write_travel_time=True
