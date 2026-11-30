@@ -253,3 +253,64 @@ def test_competition_selected_income(competition_input, selected_income, citizen
 
     incomes = {key.income for key in competitions.cache if key.id == utils.INCOME_VECTOR_RESULT_ID}
     assert incomes == ({selected_income} if selected_income is not None else set(utils.INCOME_GROUPS))
+
+
+# Zone 0 reaches only its neighbor, so changing its own counts tests only its income shares.
+REACHABLE_NEIGHBOR_WEIGHTS = np.array([[0.0, 0.5, 0.0], [0.5, 1.0, 0.0], [0.0, 0.0, 1.0]])
+
+
+@pytest.mark.parametrize(
+    "competition_input",
+    [REACHABLE_NEIGHBOR_WEIGHTS],
+    indirect=True,
+    ids=["reachable-neighbor"],
+)
+def test_competition_zone_without_residents_uses_equal_income_shares(competition_input):
+    from ikob.competition import SegsSource, competition
+
+    config, weights, reach, *_ = competition_input
+    citizens_income = SegsSource(config).data_by_key["reizende populatie bestand", "2023"]
+    citizens_income[0] = 0
+
+    without_residents = competition(config, weights, weights, reach, citizens=True, selected_income="laag")
+    citizens_income[0] = 100
+    with_equal_shares = competition(config, weights, weights, reach, citizens=True, selected_income="laag")
+    key = DataKey(
+        id=utils.INCOME_VECTOR_RESULT_ID,
+        part_of_day=config["skims"]["dagsoort"][0],
+        subtopic="inwoners",
+        income="laag",
+        motive=config["project"]["motief"]["naam"],
+        modality="Fiets",
+        group=config["geavanceerd"]["welke_groepen"][0],
+    )
+    assert with_equal_shares.get(key)[0] > 0
+    np.testing.assert_allclose(without_residents.get(key)[0], with_equal_shares.get(key)[0])
+
+
+@pytest.mark.parametrize(
+    "competition_input",
+    [REACHABLE_NEIGHBOR_WEIGHTS],
+    indirect=True,
+    ids=["reachable-neighbor"],
+)
+def test_competition_zone_without_jobs_uses_equal_income_shares(competition_input):
+    from ikob.competition import competition
+
+    config, weights, reach, _, _, jobs_income_present = competition_input
+    jobs_income_present[0] = 0
+
+    without_jobs = competition(config, weights, weights, reach, citizens=False, selected_income="laag")
+    jobs_income_present[0] = 100
+    with_equal_shares = competition(config, weights, weights, reach, citizens=False, selected_income="laag")
+    key = DataKey(
+        id=utils.INCOME_VECTOR_RESULT_ID,
+        part_of_day=config["skims"]["dagsoort"][0],
+        subtopic="bestemmingen",
+        income="laag",
+        motive=config["project"]["motief"]["naam"],
+        modality="Fiets",
+        group=config["geavanceerd"]["welke_groepen"][0],
+    )
+    assert with_equal_shares.get(key)[0] > 0
+    np.testing.assert_allclose(without_jobs.get(key)[0], with_equal_shares.get(key)[0])

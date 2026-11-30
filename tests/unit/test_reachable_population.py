@@ -183,3 +183,31 @@ def test_reachable_population_pot_totaal(modality, reachable_population_setup):
     # Product should be reachability * jobs per zone and income
     # Pot_totaalproduct files get rounded to integers for presentation.
     np.testing.assert_array_equal(pot_product_data, np.round(pot_totaal_expected * jobs_income))
+
+
+@pytest.mark.parametrize(
+    "reachable_population_setup",
+    [np.array([[0.5, 0.5, 0.0], [0.5, 1.0, 0.0], [0.0, 0.0, 1.0]])],
+    indirect=True,
+    ids=["reachable-neighbor"],
+)
+def test_reachable_population_with_empty_zones(reachable_population_setup):
+    from ikob.datasource import DataKey
+    from ikob.reachable_population import calculate_reachable_population
+
+    setup = reachable_population_setup
+    setup["working_pop_income"][0] = 0
+    results = calculate_reachable_population(
+        setup["config"], setup["weights"], setup["weights"], selected_income="laag"
+    )
+    key = DataKey(
+        utils.INCOME_VECTOR_RESULT_ID,
+        part_of_day=setup["pod"],
+        income="laag",
+        group="alle groepen",
+        motive=setup["motive"],
+        modality="Fiets",
+    )
+    # The destinations in zone 0 can reach the population in zone 0 and 1 with weight 0.5
+    # There is no population in zone 0 so the result is 100 * 0.5 = 50
+    np.testing.assert_allclose(results.get(key)[0], 50)
