@@ -86,17 +86,22 @@ def run_scripts(
         )
 
     # Since we run the steps per income group, we cannot assemble results that combine income groups during the normal steps
+    sources_to_store: list[DataSource] = []
     if not skip_steps[4]:
         assemble_destination_outputs(config, reachable_destinations)
+        sources_to_store.append(reachable_destinations)
     if not skip_steps[5]:
         assemble_population_outputs(config, reachable_population)
+        sources_to_store.append(reachable_population)
     if not skip_steps[6]:
         assemble_competition_outputs(config, competition_destinations, citizens=False)
+        sources_to_store.append(competition_destinations)
     if not skip_steps[7]:
         assemble_competition_outputs(config, competition_citizens, citizens=True)
+        sources_to_store.append(competition_citizens)
 
     logger.info("All simulations are completed. Writing output to disk...")
-    for source in [reachable_destinations, reachable_population, competition_citizens, competition_destinations]:
+    for source in sources_to_store:
         source.store(write_intermediate_results)
     DataSource.write_output_md(config)
 
@@ -185,11 +190,17 @@ def _run_income(
         )
 
     if write_weights:
-        single_weights.store(write_intermediate_results)
-        combined_weights.store(write_intermediate_results)
+        if not skip_steps[2]:
+            single_weights.store(write_intermediate_results)
+        if not skip_steps[3]:
+            combined_weights.store(write_intermediate_results)
     if write_travel_time:
         if travel_time is None:
             logger.warning("Travel time is None while write_travel_time is true. Unable to write travel time results.")
+        elif skip_steps[0]:
+            logger.warning(
+                "Travel time computation is skipped while write_travel_time is true. Unable to write travel time results."
+            )
         else:
             travel_time.store(write_intermediate_results)
 
