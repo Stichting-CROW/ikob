@@ -117,6 +117,9 @@ def _materialize_combined_weights(
     regimes = project_config["beprijzingsregime"]
     part_of_days = skims_config["dagsoort"]
 
+    assert selected_income is None or selected_income in INCOME_GROUPS, (
+        f"Selected income must either be None or one of {INCOME_GROUPS}"
+    )
     incomes = [selected_income] if selected_income is not None else INCOME_GROUPS
     preferences = ["Auto", "Neutraal", "Fiets", "OV"]
     modalities_bike = ["Fiets"]

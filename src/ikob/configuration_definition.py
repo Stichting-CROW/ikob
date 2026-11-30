@@ -114,8 +114,8 @@ def default_project_tab():
         "welke_inkomensgroepen": config_item(
             "Welke inkomensgroepen moeten worden meegenomen",
             DataType.CHECKLIST,
-            default=INCOME_GROUPS.copy(),
-            items=INCOME_GROUPS.copy(),
+            default=list(INCOME_GROUPS),
+            items=list(INCOME_GROUPS),
         ),
     }
 

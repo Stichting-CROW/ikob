@@ -114,6 +114,9 @@ def consume_travel_time(
         # Note that the free car travel time _is_ dependent on income class,
         # because there are still costs associated with car free car travel counterintuitively.
         # see generalized_travel_time.py for details
+        assert selected_income is None or selected_income in INCOME_GROUPS, (
+            f"Selected income must either be None or one of {INCOME_GROUPS}"
+        )
         incomes = [selected_income] if selected_income is not None else INCOME_GROUPS
         for income in incomes:
             for preference in ("Neutraal", "OV"):
@@ -161,6 +164,9 @@ def calculate_single_weights(
     regimes = config["project"]["beprijzingsregime"]
 
     # Vaste waarden
+    assert selected_income is None or selected_income in INCOME_GROUPS, (
+        f"Selected income must either be None or one of {INCOME_GROUPS}"
+    )
     incomes = [selected_income] if selected_income is not None else INCOME_GROUPS
 
     weights = DataSource(config, DataType.WEIGHTS, has_zone_id_header=True)
