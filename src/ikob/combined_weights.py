@@ -19,7 +19,6 @@ class CombinedWeightsSource(DataSource):
         self.single_weights = single_weights
 
     def get(self, key: DataKey):
-
         if key in self.cache:
             return self.cache[key]
 
@@ -120,7 +119,6 @@ def weight_matrix_request(
     income,
     ratio_electric: float,
 ) -> tuple[DataSource, DataKey, DataKey | None]:
-
     modalities = modality.split("_")
     if any(component not in {"Auto", "OV", "Fiets"} for component in modalities):
         raise ValueError(f"Unknown modality: '{modality}'")
