@@ -83,12 +83,12 @@ def remove_directory(dir: pathlib.Path):
         shutil.rmtree(dir)
 
 
-def test_end_to_end():
+def test_end_to_end(monkeypatch):
     from ikob import utils
 
     # Set the dtypes to 64 bits to avoid differences with the reference results due to floating point math
-    utils.FLOAT_DTYPE = np.float64
-    utils.INT_DTYPE = np.int64
+    monkeypatch.setattr(utils, "FLOAT_DTYPE", np.float64)
+    monkeypatch.setattr(utils, "INT_DTYPE", np.int64)
 
     test_dir = pathlib.Path("tests")
     project_dir = test_dir.joinpath("vlaanderen").resolve()
@@ -111,12 +111,12 @@ def test_end_to_end():
     remove_directory(project_dir / "vlaanderen")
 
 
-def test_end_to_end_skipping_steps():
+def test_end_to_end_skipping_steps(monkeypatch):
     from ikob import utils
 
     # Set the dtypes to 64 bits to avoid differences with the reference results due to floating point math
-    utils.FLOAT_DTYPE = np.float64
-    utils.INT_DTYPE = np.int64
+    monkeypatch.setattr(utils, "FLOAT_DTYPE", np.float64)
+    monkeypatch.setattr(utils, "INT_DTYPE", np.int64)
 
     test_dir = pathlib.Path("tests")
     project_dir = test_dir.joinpath("vlaanderen").resolve()
