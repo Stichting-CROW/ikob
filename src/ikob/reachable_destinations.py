@@ -75,18 +75,11 @@ def calculate_reachable_destinations(
 
     segs_source = SegsSource(config)
 
-    traveling_population = segs_source.read(traveling_population_path.name, scenario=scenario)
     destinations_segs = segs_source.read(destinations_path.name, scenario=scenario)
     destinations = utils.transpose(destinations_segs)
 
-    traveling_population_totals = [sum(bbpk) for bbpk in traveling_population]
-
-    income_distributions = np.zeros((len(traveling_population), len(traveling_population[0])), dtype=utils.FLOAT_DTYPE)
-    for i in range(len(traveling_population)):
-        for j in range(len(traveling_population[0])):
-            if traveling_population_totals[i] > 0:
-                income_distributions[i][j] = traveling_population[i][j] / traveling_population_totals[i]
-
+    traveling_population = segs_source.read(traveling_population_path.name, scenario=scenario)
+    income_distributions = utils.population_to_distribution(traveling_population)
     income_distributions_transposed = utils.transpose(income_distributions)
 
     potencies = results if results is not None else DataSource(config, DataType.DESTINATIONS)
@@ -149,9 +142,7 @@ def calculate_reachable_destinations(
                             # This corresponds to multiplying by $V_{gh}$ to obtain $B_{ghv}$ for the current group.
                             # Since the 'distribution' is a distribution of the whole target population over groups (e.g. WelAuto_vkAuto_laag, WelAuto_vkFiets_hoog)
                             # and here we need the distribution on a specific income group (e.g. laag), we need to divide by the share of the income group in the total population
-                            possibility = possibility * distribution
-                            np.divide(possibility, incomes, where=incomes != 0, out=possibility)
-                            possibility[incomes <= 0] = 0
+                            possibility = possibility * distribution / np.where(incomes > 0, incomes, 1)
 
                             # Sum contributions of all groups that belong to the selected `income_group`, this computes B_{ihv}
                             possibility_sum += possibility

@@ -188,3 +188,31 @@ def test_reachable_destinations_ontpl_totaal(modality, reachable_destinations_se
     # Product should be ontpl_totaal * working_population per zone and income
     # Output files get rounded to integers for presentation
     np.testing.assert_allclose(ontpl_product_data, np.round(ontpl_totaal_expected * working_pop_income))
+
+
+@pytest.mark.parametrize(
+    "reachable_destinations_setup",
+    [np.array([[0.5, 0.5, 0.0], [0.5, 1.0, 0.0], [0.0, 0.0, 1.0]])],
+    indirect=True,
+    ids=["reachable-neighbor"],
+)
+def test_reachable_destinations_from_zone_without_residents(reachable_destinations_setup):
+    from ikob.datasource import DataKey
+    from ikob.reachable_destinations import calculate_reachable_destinations
+
+    setup = reachable_destinations_setup
+    setup["working_pop_income"][0] = 0
+    results = calculate_reachable_destinations(
+        setup["config"], setup["weights"], setup["weights"], selected_income="laag"
+    )
+    key = DataKey(
+        utils.INCOME_VECTOR_RESULT_ID,
+        part_of_day=setup["pod"],
+        income="laag",
+        group="alle groepen",
+        motive=setup["motive"],
+        modality="Fiets",
+    )
+    # zone 0 can reach zone 0 and 1, each with weight 0.5 and with 100 jobs.
+    # The reach is nonzero even though there is no population in zone 0
+    assert results.get(key)[0] == pytest.approx(0.5 * 100 + 0.5 * 100)

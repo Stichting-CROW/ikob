@@ -215,6 +215,32 @@ def test_distribute_over_groups_computation(zone_index, income_group, income_ind
     np.testing.assert_allclose(data[zone_index, income_slice], expected)
 
 
+def test_empty_zone_uses_equal_income_distribution(segs_capture):
+    from ikob.distribute_over_groups import distribute_population_over_groups
+
+    segs = {
+        ("CBS_autos_per_huishouden", ""): np.array([80, 80]),
+        ("Stedelijkheidsgraad", ""): np.array([1, 1]),
+        ("GeenRijbewijs", ""): np.array([[40, 10, 10, 10], [40, 10, 10, 10]]),
+        ("GeenAuto", ""): np.array([[50, 10, 10, 10], [50, 10, 10, 10]]),
+        ("WelAuto", ""): np.array([[10, 80, 80, 80], [10, 80, 80, 80]]),
+        ("Voorkeuren", ""): np.array([[25, 25, 25, 25], [25, 25, 25, 25]]),
+        ("VoorkeurenGeenAuto", ""): np.array([[34, 33, 33], [34, 33, 33]]),
+        ("Beroepsbevolking_inkomensklasse", "2023"): np.array([[0, 0, 0, 0], [10, 10, 10, 10]]),
+    }
+    capture: SegsCapture = segs_capture(segs)
+
+    distribute_population_over_groups(_minimal_config())
+
+    writes = [
+        write
+        for write in capture.writes_csv
+        if write["id"] == "Verdeling_over_groepen" and write["group"] == "motive" and write["modifier"] == ""
+    ]
+    assert len(writes) == 1
+    np.testing.assert_allclose(writes[0]["data"][0], writes[0]["data"][1])
+
+
 def test_distribution_of_income_group_is_independent_of_population_distribution(segs_capture):
     """
     The distribution of an income group over the groups is not related to how the total population is distributed among income groups.
