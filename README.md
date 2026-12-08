@@ -8,6 +8,8 @@ This data is used to create accessibility profiles for several groups within soc
 Potential accessibility is calculated in analogy with [Hansen (1958)](https://www.tandfonline.com/doi/abs/10.1080/01944365908978307 "Subscription needed"). It uses distance decay curves for each mode, based on time and cost (perception) by each group in society.
 So, the further away an amenity (like a job location) is, the less it will count as a full option. The calculated potential accessibility, therefore, is a weighted amount.
 
+AI tooling is used in the development of this code, but everything is reviewed by a human. 
+
 ### Nomenclature
 
 Some commonly used abbreviations / jargon:
@@ -231,10 +233,20 @@ To generate new reference data for these tests it's easiest to just run the test
 
 See OUTPUT.md for the structure of the output (results) directory. This file is also included in the output directory produced by the code.
 
+Experienced travel-time matrices and weight matrices are calculated as part of a run, but are not written by default.
+To save them, select **Write travel time** and/or **Write weights** in the runner GUI. Writing these matrices can be slow for large projects.
+If you want to resume a later run from any previously calculated step, also select **Write all intermediate results** and enable travel-time or weight output as needed.
+Headless runs use the defaults and do not write these optional outputs.
+
 # Input
 
-The input is not (yet) extensively documented. The input files themselves contain a header and index column which give an indication of their content.
-The headers are no more than a user facing description. Their content is ignored while reading files and all the data is simply treated as a numpy array.
+The input is not (yet) extensively documented. CSV input files require a header row. Zone-based files also have a first column containing zone IDs.
+For zone-to-zone matrices, such as skim matrices, the header contains the destination zone IDs and the first column contains the origin zone IDs.
+Other column headers are no more than a user facing description. Their content is ignored while reading files and all the data is simply treated as a numpy array.
+
+IKOB matches zones by ID, so input files may use different zone orders and larger skim matrices can be combined with smaller SEGS files.
+The calculation uses the zone IDs common to the relevant input files, including both rows and columns of zone-to-zone matrices; zones outside this common set are excluded.
+By default, the runner allows extra or duplicate IDs and uses the first occurrence of a duplicate. Disable **Allow missing/duplicate/extra zone ids in input files** in the runner GUI to require matching IDs and reject duplicates.
 
 Further instruction on how to build this input data can be found in the [ikob-scripts repo](https://github.com/Stichting-CROW/ikob-scripts).
 
